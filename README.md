@@ -84,6 +84,15 @@ Logs: `journalctl -u canon-lbp2900` and `/var/log/cups/error_log`
 
 ## License
 
-Add your own license here if you plan to share this publicly. The driver itself
-is upstream [gauravyad69/Canon-LBP2900B](https://github.com/gauravyad69/Canon-LBP2900B)
-(GPL-3.0) and is not vendored in this repo.
+Copyright (C) 2026 Jamsjz
+
+This project is free software: you can redistribute it and/or modify it under
+the terms of the **GNU General Public License, version 3 or later**, as
+published by the Free Software Foundation. See [LICENSE](LICENSE) for the full
+text. It is distributed in the hope that it will be useful, but **without any
+warranty**; without even the implied warranty of merchantability or fitness for
+a particular purpose.
+
+The `rastertocapt` driver itself is upstream
+[gauravyad69/Canon-LBP2900B](https://github.com/gauravyad69/Canon-LBP2900B),
+also GPL-3.0, and is not vendored in this repo.

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Jamsjz
 # Install the Canon LBP2900 rastertocapt setup on Arch Linux.
 # Run from the repository root: sudo ./install.sh
 set -euo pipefail
