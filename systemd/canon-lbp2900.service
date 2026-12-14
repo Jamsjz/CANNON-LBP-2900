@@ -1,0 +1,12 @@
+[Unit]
+Description=Canon LBP2900 queue + rastertocapt driver repair
+After=cups.service
+Requires=cups.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/canon-lbp2900-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

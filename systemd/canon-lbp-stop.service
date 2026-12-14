@@ -1,0 +1,14 @@
+[Unit]
+Description=Stop Canon LBP2900 jobs before shutdown (avoid stranding printer mid-job)
+DefaultDependencies=no
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/bin/sh -c 'cupsdisable LBP2900 2>/dev/null; cancel -a LBP2900 2>/dev/null; sleep 1; exit 0'
+TimeoutStopSec=10
+
+[Install]
+WantedBy=shutdown.target

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Install/repair the Canon LBP2900 CUPS queue using the open-source
+# rastertocapt driver (https://github.com/gauravyad69/Canon-LBP2900B).
+# Run as root (boot oneshot or sudo). Source: $CANON_LBP_SRC
+set -uo pipefail
+SRC="${CANON_LBP_SRC:-}"
+if [ -z "$SRC" ]; then
+  if [ -n "${HOME:-}" ] && [ -d "$HOME/.local/src/Canon-LBP2900B" ]; then
+    SRC="$HOME/.local/src/Canon-LBP2900B"
+  else
+    SRC="/home/${SUDO_USER:-j}/.local/src/Canon-LBP2900B"
+  fi
+fi
+FILTER_DIR="$(cups-config --serverbin 2>/dev/null || echo /usr/lib/cups)/filter"
+MODEL_DIR="$(cups-config --datadir 2>/dev/null || echo /usr/share/cups)/model"
+QUEUE=LBP2900
+PPD="$MODEL_DIR/Canon-LBP-2900.ppd"
+URI="usb://Canon/LBP2900?serial=0000D29BGCdM"
+log(){ printf 'canon-lbp2900: %s\n' "$*"; }
+
+# usblp must not claim the interface
+printf 'blacklist usblp\ninstall usblp /bin/true\n' > /etc/modprobe.d/blacklist-usblp.conf
+modprobe -r usblp 2>/dev/null || true
+
+# build if needed
+if [ ! -x "$SRC/src/rastertocapt" ]; then
+  log "building driver in $SRC"
+  ( cd "$SRC" && aclocal && autoconf && automake --add-missing && ./configure && make -j"$(nproc)" ) >/var/log/canon-lbp2900-build.log 2>&1 || {
+    log "build failed, see /var/log/canon-lbp2900-build.log"; exit 1; }
+fi
+install -m755 "$SRC/src/rastertocapt" "$FILTER_DIR/rastertocapt" || exit 1
+install -m644 "$SRC/Canon-LBP-2900.ppd" "$PPD" || exit 1
+
+# queue
+if lpstat -p "$QUEUE" >/dev/null 2>&1; then
+  cur="$(lpstat -v "$QUEUE" 2>/dev/null | sed 's/.*: //')"
+  [ "$cur" = "$URI" ] || lpadmin -p "$QUEUE" -E -v "$URI"
+else
+  lpadmin -p "$QUEUE" -E -v "$URI" -P "$PPD"
+fi
+cupsenable "$QUEUE" 2>/dev/null; cupsaccept "$QUEUE" 2>/dev/null
+lpadmin -d "$QUEUE" 2>/dev/null
+log "queue '$QUEUE' ready ($URI)"
