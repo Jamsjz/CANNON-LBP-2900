@@ -22,7 +22,7 @@ to the printer directly over libusb — no daemon in the path.
 ## Install
 
 ```bash
-git clone https://github.com/<you>/CANNON-LBP-2900.git
+git clone https://github.com/Jamsjz/CANNON-LBP-2900.git
 cd CANNON-LBP-2900
 sudo ./install.sh
 lp -d LBP2900 /etc/hostname    # test page
